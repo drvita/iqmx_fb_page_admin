@@ -81,9 +81,7 @@ class SocialPostModel(Base):
     page_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("social_pages.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    external_post_id: Mapped[str] = mapped_column(
-        String(191), nullable=False, index=True, unique=True
-    )
+    external_post_id: Mapped[str] = mapped_column(String(191), nullable=False, index=True)
     message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
@@ -92,6 +90,10 @@ class SocialPostModel(Base):
     comments_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     shares_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     ai_observations: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("page_id", "external_post_id", name="uq_social_posts_page_external_id"),
+    )
 
 
 class MetricAlertModel(Base):

@@ -216,8 +216,13 @@ class SQLAlchemyPostRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def get_by_external_id(self, external_post_id: str) -> SocialPost | None:
-        stmt = select(SocialPostModel).where(SocialPostModel.external_post_id == external_post_id)
+    def get_by_page_and_external_id(
+        self, page_id: int, external_post_id: str
+    ) -> SocialPost | None:
+        stmt = select(SocialPostModel).where(
+            SocialPostModel.page_id == page_id,
+            SocialPostModel.external_post_id == external_post_id,
+        )
         model = self._session.execute(stmt).scalar_one_or_none()
         return _to_post(model) if model else None
 
@@ -235,7 +240,8 @@ class SQLAlchemyPostRepository:
         if model is None:
             model = self._session.execute(
                 select(SocialPostModel).where(
-                    SocialPostModel.external_post_id == post.external_post_id
+                    SocialPostModel.page_id == post.page_id,
+                    SocialPostModel.external_post_id == post.external_post_id,
                 )
             ).scalar_one_or_none()
 

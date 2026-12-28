@@ -112,7 +112,9 @@ class PageRepository(Protocol):
 
 
 class PostRepository(Protocol):
-    def get_by_external_id(self, external_post_id: str) -> SocialPost | None: ...
+    def get_by_page_and_external_id(
+        self, page_id: int, external_post_id: str
+    ) -> SocialPost | None: ...
 
     def list_by_page(self, page_id: int, *, limit: int = 20) -> list[SocialPost]: ...
 
