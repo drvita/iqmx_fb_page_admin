@@ -1,16 +1,28 @@
-# PulseBoard AI
+# PulseBoard AI — AI-Powered Social Analytics & Strategy
 
-> Analítica ejecutiva de redes sociales (ventana móvil de 28 días) con diagnósticos automáticos y reportes estratégicos generados por IA (**Mock**, **Google Gemini** u **OpenAI BYOK**).
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-0F766E.svg)](LICENSE)
 
-Licencia **Apache 2.0** (uso comercial permitido). Consulta [LICENSE](LICENSE).
+Executive social media analytics (rolling 28-day window) with automated diagnostics and strategic AI reports powered by **Mock**, **Google Gemini**, or **OpenAI (BYOK)**.
+
+## Why It Matters
+
+Small businesses and marketing teams collect raw social metrics but rarely translate them into concrete weekly actions. PulseBoard AI automates metric ingestion, anomaly alerting, and post-level scoring, then generates actionable executive reports with zero vendor lock-in—runnable in **1-click Demo Mode** with no Meta account or API keys required.
+
+## Architecture
+
+Decoupled multi-service monorepo validated by automated architecture fitness functions:
+
+- **Root architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Backend (`api/`):** **Clean Architecture** across 4 layers (`domain` → `application` → `infrastructure` → `interfaces`), enforced by `import-linter` — see [api/ARCHITECTURE.md](api/ARCHITECTURE.md).
+- **Frontend (`frontend/`):** **Feature-Based Modular** (`features/auth`, `features/dashboard`, `features/ai-reports`, `shared`) in Next.js 16 + React 19 + Tailwind CSS v4 — see [frontend/ARCHITECTURE.md](frontend/ARCHITECTURE.md).
 
 ---
 
-## Arranque rápido en 60 segundos (Modo Demo)
+## Quickstart in 60 Seconds (Demo Mode)
 
-Por defecto, **PulseBoard AI** arranca con `SOCIAL_PROVIDER=demo`, `AI_PROVIDER=mock` y **SQLite**, sin requerir cuentas de Meta ni API keys de IA.
+By default, **PulseBoard AI** boots with `SOCIAL_PROVIDER=demo`, `AI_PROVIDER=mock`, and **SQLite**—no Meta credentials or LLM API keys needed.
 
-### Opción A — Local (`venv` + `npm`)
+### Option A — Local (`venv` + `npm`)
 
 ```bash
 # 1. API (FastAPI + SQLite + Alembic)
@@ -22,7 +34,7 @@ alembic upgrade head
 uvicorn src.interfaces.main:app --reload --port 8000
 ```
 
-En una segunda terminal:
+In a second terminal:
 
 ```bash
 # 2. Frontend (Next.js 16)
@@ -31,15 +43,15 @@ npm install
 npm run dev
 ```
 
-Abre `http://localhost:3000` y pulsa **"Entrar en Modo Demo"**.
+Open `http://localhost:3000` and click **"Enter Demo Mode"** (*"Entrar en Modo Demo"*).
 
-### Opción B — Docker Compose
+### Option B — Docker Compose
 
 ```bash
 docker compose up --build -d
 ```
 
-Perfiles opcionales de base de datos:
+Optional database profiles:
 
 ```bash
 docker compose --profile postgres up --build -d
@@ -48,50 +60,34 @@ docker compose --profile mysql up --build -d
 
 ---
 
-## Arquitectura
+## Configurable Providers & Privacy-First BYOK
 
-Monorepo multi-servicio desacoplado con arquitectura verificada por pruebas automáticas:
-
-- **Arquitectura raíz:** [ARCHITECTURE.md](ARCHITECTURE.md)
-- **Backend (`api/`):** **Clean Architecture** en 4 capas (`domain` → `application` → `infrastructure` → `interfaces`), verificada con `import-linter` — ver [api/ARCHITECTURE.md](api/ARCHITECTURE.md).
-- **Frontend (`frontend/`):** **Feature-Based Modular** (`features/auth`, `features/dashboard`, `features/ai-reports`, `shared`) en Next.js 16 + React 19 + Tailwind CSS v4 — ver [frontend/ARCHITECTURE.md](frontend/ARCHITECTURE.md).
-
----
-
-## Proveedores configurables y BYOK
-
-| Variable | Default | Valores | Descripción |
+| Variable | Default | Options | Description |
 | :--- | :--- | :--- | :--- |
-| `SOCIAL_PROVIDER` | `demo` | `demo` \| `meta` | Fuente de páginas y posts (`DemoSocialGateway` o `MetaGraphGateway` con fallback de métricas deprecadas). |
-| `AI_PROVIDER` | `mock` | `mock` \| `gemini` \| `openai` | Proveedor por defecto de reportes estratégicos IA. |
-| `DATABASE_TYPE` | `sqlite` | `sqlite` \| `postgres` \| `mysql` | Motor de base de datos vía SQLAlchemy 2.0 + Alembic. |
-| `CORS_ORIGINS` | `http://localhost:3000` | Lista CSV | Orígenes CORS permitidos (sin comodín `*`). |
+| `SOCIAL_PROVIDER` | `demo` | `demo` \| `meta` | Source of pages and posts (`DemoSocialGateway` or `MetaGraphGateway` with deprecated-metric fallbacks). |
+| `AI_PROVIDER` | `mock` | `mock` \| `gemini` \| `openai` | Default AI provider for strategic reports. |
+| `DATABASE_TYPE` | `sqlite` | `sqlite` \| `postgres` \| `mysql` | Persistence engine via SQLAlchemy 2.0 + Alembic. |
+| `CORS_ORIGINS` | `http://localhost:3000` | CSV list | Allowed CORS origins (wildcard `*` rejected). |
 
-### Cómo funciona BYOK (*Bring Your Own Key*)
+### How BYOK (*Bring Your Own Key*) Works
 
-Para generar reportes con **Google Gemini** u **OpenAI**, puedes introducir tu propia API Key desde el modal **"Configurar IA"** en el dashboard:
+To generate live reports with **Google Gemini** or **OpenAI**, enter your own API key in the dashboard's **"Configure AI"** modal:
 
-1. La clave se guarda **únicamente** en `sessionStorage` del navegador (se borra al cerrar la pestaña).
-2. Se envía por petición en la cabecera `X-AI-Api-Key`.
-3. **Nunca** se persiste en base de datos ni se escribe en logs (sanitizados con `SanitizingLogFilter`).
-
----
-
-## Endpoints principales (`/api/v1`)
-
-- `GET /api/health` — Estado de API, BD, `social_provider` y `ai_provider`.
-- `POST /api/v1/auth/demo` — Login en 1 clic (solo cuando `SOCIAL_PROVIDER=demo`).
-- `POST /api/v1/auth/facebook` — Validación de token de Facebook Login.
-- `GET /api/v1/auth/me` — Perfil del usuario autenticado.
-- `GET /api/v1/pages` — Páginas del usuario autenticado.
-- `POST /api/v1/pages/sync` — Sincronización de métricas y posts (28 días) + evaluación de alertas.
-- `GET /api/v1/pages/{page_id}/dashboard` — KPIs, alertas y posts con calificación individual.
-- `POST /api/v1/reports/{page_id}` — Genera reporte estratégico IA (acepta `X-AI-Provider` / `X-AI-Api-Key`).
-- `GET /api/v1/reports/{page_id}` — Historial de reportes IA de la página.
+1. The key is stored **only** in browser `sessionStorage` (cleared when the tab closes).
+2. Sent per request via the `X-AI-Api-Key` header.
+3. **Never** persisted in the database or written to logs (protected by `SanitizingLogFilter`).
 
 ---
 
-## Validación y calidad
+## API Overview (`/api/v1`)
+
+- **Health & Auth:** `GET /api/health`, `POST /api/v1/auth/demo`, `POST /api/v1/auth/facebook`, `GET /api/v1/auth/me`
+- **Pages & Sync:** `GET /api/v1/pages`, `POST /api/v1/pages/sync` (28-day metrics + alert evaluation)
+- **Dashboard & AI Reports:** `GET /api/v1/pages/{page_id}/dashboard`, `POST /api/v1/reports/{page_id}`, `GET /api/v1/reports/{page_id}`
+
+---
+
+## Quality Gates
 
 ```bash
 # Backend
@@ -109,6 +105,7 @@ npm run build
 
 ---
 
-## Historial de cambios
+## Changelog & License
 
-Consulta [CHANGELOG.md](CHANGELOG.md).
+- Change history: [CHANGELOG.md](CHANGELOG.md)
+- Licensed under [Apache License 2.0](LICENSE) (commercial use permitted).
