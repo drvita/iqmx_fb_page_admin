@@ -1,0 +1,45 @@
+[project]
+name = "pulseboard-api"
+version = "0.1.0"
+description = "PulseBoard AI backend API with Clean Architecture"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.importlinter]
+root_package = "src"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture Layer Boundaries"
+type = "layers"
+layers = [
+    "src.interfaces",
+    "src.infrastructure",
+    "src.application",
+    "src.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain must stay framework-free"
+type = "forbidden"
+source_modules = ["src.domain"]
+forbidden_modules = [
+    "fastapi",
+    "sqlalchemy",
+    "httpx",
+    "requests",
+    "jwt",
+    "bcrypt",
+    "pydantic",
+]
