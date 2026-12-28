@@ -7,66 +7,51 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="app-background pb-32 md:pb-12">
-      {/* Efectos de luces de fondo (Glow effects) */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none dark:bg-blue-600/5 animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[150px] pointer-events-none dark:bg-purple-600/5 animate-pulse" />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col overflow-x-clip">
+      <header className="w-full border-b border-[#E2E8F0] bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-lg bg-[#1E3A8A] flex items-center justify-center text-white font-heading font-extrabold text-sm">
+              PB
+            </div>
+            <div className="flex flex-col leading-none">
+              <span className="font-heading text-lg font-extrabold tracking-tight text-[#0F172A]">
+                PulseBoard <span className="text-[#1D4ED8]">AI</span>
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mt-0.5">
+                Social Analytics BI
+              </span>
+            </div>
+          </Link>
 
-      {/* Grid de fondo elegante */}
-      <div
-        className="absolute inset-0 bg-[linear-gradient(to_right,#1f29370a_1px,transparent_1px),linear-gradient(to_bottom,#1f29370a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none opacity-40 dark:opacity-100"
-        style={{
-          backgroundImage:
-            "radial-gradient(rgba(108,60,225,0.08) 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      {/* Header Público Unificado */}
-      <header className="header-main" id="landing-header">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="h-9 w-9 flex items-center justify-center animate-bounce">
-            <img 
-              src="/img/logo_without_text_transparent.png" 
-              alt="IQISS Insight Logo" 
-              className="h-full w-auto object-contain"
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-text-main to-text-sub bg-clip-text text-transparent leading-none">
-              IQISS <span className="text-cta font-extrabold">Insight</span>
-            </span>
-            <span className="text-[10px] text-text-sub font-semibold tracking-wider uppercase mt-1">
-              By IQISSMexico
-            </span>
-          </div>
-        </Link>
+          <nav className="hidden sm:flex items-center gap-5 text-xs font-semibold text-[#475569]">
+            <Link href="/privacidad" className="hover:text-[#1E3A8A] transition-colors">
+              Privacidad
+            </Link>
+            <Link href="/terminos" className="hover:text-[#1E3A8A] transition-colors">
+              Términos
+            </Link>
+          </nav>
+        </div>
       </header>
 
-      {/* Contenido único de la ruta */}
-      {children}
+      <div className="flex-1 w-full">{children}</div>
 
-      {/* Footer Público Unificado */}
-      <footer className="footer-main" id="landing-footer">
-        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-4 text-xs font-semibold">
-          <Link href="/privacidad" className="text-text-sub hover:text-cta transition-colors">
-            Aviso de Privacidad
-          </Link>
-          <span className="text-border-custom hidden sm:inline">|</span>
-          <Link href="/terminos" className="text-text-sub hover:text-cta transition-colors">
-            Términos de Servicio
-          </Link>
-          <span className="text-border-custom hidden sm:inline">|</span>
-          <Link href="/eliminacion-cuenta" className="text-text-sub hover:text-cta transition-colors">
-            Eliminación de Datos
-          </Link>
+      <footer className="w-full border-t border-[#E2E8F0] bg-white mt-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-[#64748B]">
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mb-3 font-semibold text-[#475569]">
+            <Link href="/privacidad" className="hover:text-[#1E3A8A]">
+              Aviso de Privacidad
+            </Link>
+            <Link href="/terminos" className="hover:text-[#1E3A8A]">
+              Términos de Servicio
+            </Link>
+            <Link href="/eliminacion-cuenta" className="hover:text-[#1E3A8A]">
+              Eliminación de Datos
+            </Link>
+          </div>
+          <p>&copy; {new Date().getFullYear()} PulseBoard AI — Licencia Apache 2.0.</p>
         </div>
-        <p className="mb-2">
-          &copy; {new Date().getFullYear()} IQISS Insight. Todos los derechos reservados.
-        </p>
-        <p>
-          Una marca y producto de <a href="https://iqissmexico.com" target="_blank" rel="noopener noreferrer" className="text-text-sub hover:text-cta transition-colors font-semibold">IQISSMexico</a>. Analítica de Redes Sociales con Inteligencia Artificial.
-        </p>
       </footer>
     </div>
   );

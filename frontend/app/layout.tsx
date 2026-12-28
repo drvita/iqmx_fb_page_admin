@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-heading",
   subsets: ["latin"],
+  weight: ["600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "IQISS Insight - Social Analytics Powered by AI",
+  title: "PulseBoard AI — Analítica Social Ejecutiva",
   description:
-    "Transformamos datos de redes sociales en decisiones accionables. Suite premium de inteligencia de negocio B2B de IQISSMexico.",
+    "Convierte métricas de redes sociales (ventana móvil de 28 días) en diagnósticos claros y reportes estratégicos con IA.",
 };
 
 export default function RootLayout({
@@ -24,11 +26,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="es" className={`${plusJakartaSans.variable} ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans overflow-x-clip">
+        {children}
+      </body>
     </html>
   );
 }

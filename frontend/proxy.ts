@@ -40,8 +40,6 @@ export function proxy(request: NextRequest) {
   // 2. If trying to visit protected /dashboard while not authenticated, redirect to (/)
   else if (path.startsWith("/dashboard")) {
     if (!isTokenValid) {
-      // Clear cookie just in case it was invalid/expired
-      const response = NextResponse.redirect(url);
       url.pathname = "/";
       const redirectResponse = NextResponse.redirect(url);
       redirectResponse.cookies.delete("session_token");

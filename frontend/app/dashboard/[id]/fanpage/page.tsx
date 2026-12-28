@@ -1,44 +1,17 @@
 import React from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { apiClient } from "@/lib/api";
-import SyncButton from "@/components/SyncButton";
-import AccessErrorCard from "@/components/AccessErrorCard";
-import PerformanceDiagnostics, { AlertInfo } from "@/components/PerformanceDiagnostics";
-import MetricsGrid from "@/components/MetricsGrid";
-import RecentPostsGrid, { PostInfo } from "@/components/RecentPostsGrid";
+import { redirect } from "next/navigation";
+import { AIReportPanel } from "@/features/ai-reports/AIReportPanel";
+import { MetricsGrid } from "@/features/dashboard/MetricsGrid";
+import { PerformanceDiagnostics } from "@/features/dashboard/PerformanceDiagnostics";
+import { RecentPostsGrid } from "@/features/dashboard/RecentPostsGrid";
+import { SyncButton } from "@/features/dashboard/SyncButton";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { apiClient } from "@/shared/lib/api";
+import type { AIReport, DashboardData } from "@/shared/lib/types";
 
-interface FacebookPageInfo {
-  id: number;
-  fb_page_id: string;
-  name: string;
-  category?: string;
-}
-
-interface UserProfile {
-  id: number;
-  name: string;
-  facebook_pages: FacebookPageInfo[];
-}
-
-interface FanpageInsights {
-  followers: number;
-  followers_change: number;
-  reach: number;
-  reach_change: number;
-  engagement: number;
-  engagement_change: number;
-  new_posts_count: number;
-  new_posts_change: number;
-  posts: PostInfo[];
-  alerts?: AlertInfo[];
-}
-
-/**
- * FanPage - Detailed dynamic route page for a selected Facebook Page.
- * Displays clean mobile-optimized key metric cards and recent posts.
- */
 export default async function FanPage({
   params,
 }: {
@@ -52,114 +25,75 @@ export default async function FanPage({
   }
 
   const { id } = await params;
+  const pageId = parseInt(id, 10);
 
-  let user: UserProfile | null = null;
+  let dashboard: DashboardData | null = null;
+  let reports: AIReport[] = [];
+  let hasError = false;
   let shouldRedirect = false;
+
   try {
-    user = await apiClient<UserProfile>("/auth/me", {
+    dashboard = await apiClient<DashboardData>(`/pages/${pageId}/dashboard`, {
+      cache: "no-store",
+    });
+    reports = await apiClient<AIReport[]>(`/reports/${pageId}`, {
       cache: "no-store",
     });
   } catch (error) {
-    console.error("[FANPAGE PAGE] Error fetching user profile:", error);
-    shouldRedirect = true;
+    const msg = error instanceof Error ? error.message.toLowerCase() : "";
+    if (msg.includes("401") || msg.includes("unauthorized") || msg.includes("token")) {
+      shouldRedirect = true;
+    } else {
+      hasError = true;
+    }
   }
 
-  if (shouldRedirect || !user) {
+  if (shouldRedirect) {
     redirect("/");
   }
 
-  // Find the selected page in the user's verified page list to prevent unauthorized access
-  const page = user.facebook_pages.find((p) => p.id === parseInt(id, 10));
-  if (!page) {
-    console.warn(
-      `[FANPAGE PAGE] Page ID ${id} not linked to user ${user.id}. Redirecting.`,
-    );
-    redirect("/dashboard");
-  }
-
-  // Fetch page insights from the API
-  let insights: FanpageInsights | null = null;
-  let hasAccessError = false;
-  
-  try {
-    insights = await apiClient<FanpageInsights>(`/pages/${id}/insights`, {
-      cache: "no-store",
-    });
-  } catch (error) {
-    console.error("[FANPAGE PAGE] Error fetching page insights:", error);
-    hasAccessError = true;
-  }
-
   return (
-    <div className="flex flex-col w-full animate-fade-in">
-      {/* Tactile Back Button */}
-      <Link href="/dashboard" className="dash-btn-back">
-        <svg
-          className="w-4 h-4 stroke-current fill-none shrink-0"
-          viewBox="0 0 24 24"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
+    <div className="flex flex-col gap-6 w-full">
+      <Link href="/dashboard" className="dash-btn-back mb-0">
+        <span aria-hidden="true">←</span>
         <span>Volver a páginas</span>
       </Link>
 
-      {/* Selected Fanpage Title */}
-      <div className="mb-6 border-b border-border-custom pb-4 flex justify-between items-end">
-        <div className="flex items-center gap-3">
-          <img
-            src={`https://graph.facebook.com/${page.fb_page_id}/picture?type=large`}
-            alt={page.name}
-            className="w-12 h-12 rounded-full object-cover border-2 border-border-custom bg-black/10 shrink-0"
-          />
-          <div>
-            <h1 className="text-xl font-extrabold text-text-main line-clamp-1 leading-none">
-              {page.name}
-            </h1>
-            {page.category ? (
-              <span className="text-[9.5px] text-accent font-bold tracking-widest uppercase block mt-1.5">
-                {page.category}
-              </span>
-            ) : (
-              <span className="text-[9px] text-text-sub font-mono block mt-1.5 tracking-wider">
-                Página de Facebook
-              </span>
-            )}
-          </div>
-        </div>
-        {!hasAccessError && insights && (
-          <SyncButton pageId={page.id} />
-        )}
-      </div>
-
-      {hasAccessError || !insights ? (
-        /* Unauthorized / No access error card */
-        <AccessErrorCard />
+      {hasError || !dashboard ? (
+        <ErrorState />
       ) : (
-        /* Dashboard insights views */
         <>
-          {/* Diagnóstico de Rendimiento / Alertas */}
-          {insights.alerts && insights.alerts.length > 0 && (
-            <PerformanceDiagnostics alerts={insights.alerts} />
-          )}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap mb-1">
+                <h1 className="font-heading text-2xl font-extrabold text-[#0F172A]">
+                  {dashboard.page.name}
+                </h1>
+                <StatusBadge variant="primary">{dashboard.page.platform}</StatusBadge>
+              </div>
+              <p className="text-xs text-[#64748B]">
+                {dashboard.page.category || "Página social"} · Ventana móvil de 28 días
+              </p>
+            </div>
+            <SyncButton pageId={dashboard.page.id} label="Sincronizar" />
+          </div>
 
-          {/* Minimalistic Metrics Grid (Mobile-First 2x2 Layout) */}
           <MetricsGrid
-            followers={insights.followers}
-            followersChange={insights.followers_change}
-            reach={insights.reach}
-            reachChange={insights.reach_change}
-            engagement={insights.engagement}
-            engagementChange={insights.engagement_change}
-            newPostsCount={insights.new_posts_count}
-            newPostsChange={insights.new_posts_change}
+            followers={dashboard.page.followers}
+            followersChange={dashboard.page.followers_change}
+            reach={dashboard.page.reach}
+            reachChange={dashboard.page.reach_change}
+            engagement={dashboard.page.engagement}
+            engagementChange={dashboard.page.engagement_change}
+            newPostsCount={dashboard.page.new_posts_count}
+            newPostsChange={dashboard.page.new_posts_change}
           />
 
-          {/* Recent Posts Grid */}
-          <RecentPostsGrid posts={insights.posts} />
+          <AIReportPanel pageId={dashboard.page.id} initialReports={reports} />
+
+          <PerformanceDiagnostics alerts={dashboard.alerts} />
+
+          <RecentPostsGrid posts={dashboard.posts} />
         </>
       )}
     </div>

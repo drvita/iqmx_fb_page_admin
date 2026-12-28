@@ -1,20 +1,11 @@
 import React from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { apiClient } from "@/lib/api";
+import { redirect } from "next/navigation";
+import { logoutAction } from "@/features/auth/actions";
+import { apiClient } from "@/shared/lib/api";
+import type { UserProfile } from "@/shared/lib/types";
 
-interface UserProfile {
-  id: number;
-  name: string;
-  email: string | null;
-}
-
-/**
- * DashboardLayout - Common wrapper layout for protected dashboard pages.
- * Validates the session, queries user profile details, and renders
- * a top navigation header for desktop and a fixed bottom navigation bar for mobile.
- */
 export default async function DashboardLayout({
   children,
 }: {
@@ -33,8 +24,7 @@ export default async function DashboardLayout({
     user = await apiClient<UserProfile>("/auth/me", {
       cache: "no-store",
     });
-  } catch (error) {
-    console.error("[DASHBOARD LAYOUT] Failed to fetch user session details:", error);
+  } catch {
     shouldRedirect = true;
   }
 
@@ -42,55 +32,52 @@ export default async function DashboardLayout({
     redirect("/");
   }
 
-  // Logout Server Action inside the layout
   async function handleLogout() {
     "use server";
-    const { logoutAction } = await import("@/app/actions");
     await logoutAction();
     redirect("/");
   }
 
   return (
-    <div className="relative min-h-screen bg-main text-text-main flex flex-col font-sans transition-colors duration-300">
-      
-      {/* 1. Desktop Header (Hidden on Mobile) */}
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col overflow-x-clip">
       <header className="dash-header">
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-cta to-accent flex items-center justify-center text-white font-extrabold shadow-sm">
-              IQ
+        <div className="flex items-center gap-6">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-[#1E3A8A] flex items-center justify-center text-white font-heading font-extrabold text-xs">
+              PB
             </div>
-            <span className="text-base font-black tracking-tight bg-gradient-to-r from-text-main to-text-sub bg-clip-text text-transparent">
-              IQISS <span className="text-accent font-extrabold">Insight</span>
+            <span className="font-heading text-base font-extrabold tracking-tight text-[#0F172A]">
+              PulseBoard <span className="text-[#1D4ED8]">AI</span>
             </span>
           </Link>
-          
-          {/* Desktop Nav Links */}
-          <nav className="flex items-center gap-5 ml-4 border-l border-border-custom pl-5">
+
+          <nav className="flex items-center gap-5 border-l border-[#E2E8F0] pl-5">
             <Link
               href="/dashboard"
-              className="text-[10px] font-bold uppercase tracking-widest text-text-sub hover:text-text-main transition-colors duration-200"
+              className="text-xs font-semibold text-[#475569] hover:text-[#1E3A8A] transition-colors"
             >
-              Inicio
+              Páginas
             </Link>
             <Link
               href="/dashboard/perfil"
-              className="text-[10px] font-bold uppercase tracking-widest text-text-sub hover:text-text-main transition-colors duration-200"
+              className="text-xs font-semibold text-[#475569] hover:text-[#1E3A8A] transition-colors"
             >
               Perfil
             </Link>
           </nav>
         </div>
 
-        {/* Minimalist greeting & logout */}
-        <div className="flex items-center gap-6">
-          <span className="text-sm font-semibold text-text-main">
-            Hola, {user.name}
-          </span>
+        <div className="flex items-center gap-4">
+          {user.is_demo && (
+            <span className="text-[11px] font-semibold text-[#1E3A8A] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              Modo Demo
+            </span>
+          )}
+          <span className="text-sm font-medium text-[#0F172A]">{user.name}</span>
           <form action={handleLogout}>
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-lg border border-border-custom hover:bg-white/5 text-xs font-semibold text-text-sub hover:text-text-main transition-colors duration-200 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
             >
               Cerrar sesión
             </button>
@@ -98,14 +85,11 @@ export default async function DashboardLayout({
         </div>
       </header>
 
-      {/* 2. Main Page Content wrapper */}
-      <main className="flex-1 w-full relative z-10">
+      <main className="flex-1 w-full">
         <div className="dash-container">{children}</div>
       </main>
 
-      {/* 3. Mobile Navigation Bottom Bar (Hidden on Desktop) */}
-      <nav className="dash-nav-bottom">
-        {/* Navigation Link: Home */}
+      <nav className="dash-nav-bottom" aria-label="Navegación móvil">
         <Link href="/dashboard" className="dash-nav-item">
           <svg
             className="w-5 h-5 stroke-current fill-none"
@@ -114,13 +98,12 @@ export default async function DashboardLayout({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
-          <span>Inicio</span>
+          <span>Páginas</span>
         </Link>
 
-        {/* Navigation Link: Profile */}
         <Link href="/dashboard/perfil" className="dash-nav-item">
           <svg
             className="w-5 h-5 stroke-current fill-none"
@@ -129,15 +112,14 @@ export default async function DashboardLayout({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
           </svg>
           <span>Perfil</span>
         </Link>
 
-        {/* Form Action: Secure Logout */}
         <form action={handleLogout} className="flex">
-          <button type="submit" className="dash-nav-item bg-transparent border-0 px-4 cursor-pointer">
+          <button type="submit" className="dash-nav-item bg-transparent border-0 px-3">
             <svg
               className="w-5 h-5 stroke-current fill-none"
               viewBox="0 0 24 24"
@@ -145,15 +127,14 @@ export default async function DashboardLayout({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
             <span>Salir</span>
           </button>
         </form>
       </nav>
-      
     </div>
   );
 }
