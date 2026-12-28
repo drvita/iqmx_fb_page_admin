@@ -6,6 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from src.domain.value_objects import AIProviderType, MetricRules
 
+DEFAULT_DEV_JWT_SECRET = "change-me-in-production-pulseboard-secret-key"
+
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
@@ -20,7 +22,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./pulseboard.sqlite"
     cors_origins: str = "http://localhost:3000"
 
-    jwt_secret: str = "change-me-in-production-pulseboard-secret-key"
+    jwt_secret: str = DEFAULT_DEV_JWT_SECRET
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
 
@@ -37,8 +39,22 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        origins = [
+            origin.strip()
+            for origin in self.cors_origins.split(",")
+            if origin.strip() and origin.strip() != "*"
+        ]
         return origins if origins else ["http://localhost:3000"]
+
+    def validate_security_settings(self) -> None:
+        if self.app_env.lower() == "production" and (
+            not self.jwt_secret
+            or self.jwt_secret == DEFAULT_DEV_JWT_SECRET
+            or len(self.jwt_secret) < 32
+        ):
+            raise ValueError(
+                "JWT_SECRET must be set to a secure secret (>= 32 chars) in production."
+            )
 
     def load_metric_rules(self) -> MetricRules:
         path = Path(self.metric_rules_path)
